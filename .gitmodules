@@ -18,10 +18,10 @@
 	url = https://github.com/sp-nitech/SPTK
 [submodule "tools/festvox"]
 	path = tools/festvox
-	url = https://github.com/NietteLabs/festvox
+	url = https://github.com/PallasSpeechSystem/festvox
 [submodule "tools/festival"]
 	path = tools/festival
-	url = https://github.com/NietteLabs/festival
+	url = https://github.com/PallasSpeechSystem/festival
 [submodule "tools/Phonetisaurus"]
 	path = tools/Phonetisaurus
-	url = https://github.com/NietteLabs/Phonetisaurus/
+	url = https://github.com/PallasSpeechSystem/Phonetisaurus/
