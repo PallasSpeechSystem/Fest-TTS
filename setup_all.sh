@@ -1,5 +1,7 @@
 #!/bin/bash
 
+sudo apt install git
+
 git submodule update --init
 
 # Compilar ferramentas
@@ -19,6 +21,6 @@ bash setup_g2p.sh
 cd ..
 
 # Configurar FestVox com suporte de idiomas do NietteTTS
-cp $NIETTETTS_DEV/vox_files/* $FESTVOXDIR/src/vox_files/ -rv
+cp $PALLASSPEECHSYSTEM_DEV/vox_files/* $FESTVOXDIR/src/vox_files/ -rv
 
 

@@ -12,7 +12,7 @@ INPUT_FILE=$1
 #PHONE_FILE
 
 USER_DIR=/home/$USER
-DIC=$USER_DIR/.local/share/niettetts/dics/niettelabs_pt_addenda.scm
+DIC=$USER_DIR/.local/share/pallasspeechsystem/dics/pallasspeechsystem_pt_addenda.scm
 
 # Criar pasta de dicionarios do NietteTTS caso não exista.
 if [ ! -d "$(dirname "$DIC")" ]; then
