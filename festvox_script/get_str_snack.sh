@@ -31,6 +31,10 @@
 LANG=C
 export LANG
 
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+NIETTETTS_DEV=${NIETTETTS_DEV:-$(cd "$SCRIPT_DIR/.." && pwd)}
+export NIETTETTS_DEV
+
 if [ ! "$ESTDIR" ]; then
     echo "environment variable ESTDIR is unset"
     echo "set it to your local speech tools directory e.g."
@@ -58,10 +62,14 @@ if [ ! "$SPTKDIR" ]; then
     exit 1
 fi
 
-VERSION=$($SPTKDIR/mgcep -h | grep version)
+VERSION=$($SPTKDIR/mgcep -h 2>&1 | grep version)
 
-if [ ! "$VERSION" = ' SPTK: version 4.3' ]; then
-    echo "Your SPTK verion is $VERSION, is need SPTK-4.3"
+case "$VERSION" in
+*"SPTK: version"*)
+    ;;
+*)
+    echo "Could not determine SPTK version: $VERSION"
+    echo "SPTK 4.3 is recommended."
     echo "git clone https://github.com/sp-nitech/SPTK"
     echo "cd SPTK"
     echo "mkdir build"
@@ -69,7 +77,8 @@ if [ ! "$VERSION" = ' SPTK: version 4.3' ]; then
     echo "make -j$(nproc)"
     echo "export SPTKDIR=$(PWD)"
     exit 1
-fi
+    ;;
+esac
 
 X2X=$SPTKDIR/x2x
 
@@ -107,22 +116,34 @@ cat $PROMPTFILE |
         case "$SAMPFREQ" in
         48000)
             FILTERS=$NIETTETTS_DEV/filters/mix_excitation_5filters_199taps_48Kz.txt
+            NUMFILTERS=5
             ;;
         44000)
             FILTERS=$NIETTETTS_DEV/filters/mix_excitation_7filters_99taps_44Kz.txt
+            NUMFILTERS=7
             ;;
         16000)
             FILTERS=$NIETTETTS_DEV/filters/mix_excitation_5filters_99taps_16Kz.txt
+            NUMFILTERS=5
             ;;
         *)
-            echo filters for $SAMPFREQ not found, set sample rate in 16000, 44000 or 48000hz.
-            exit 0
+            echo "filters for $SAMPFREQ Hz not found; supported sample rates are 16000, 44000 and 48000 Hz." >&2
+            exit 1
             ;;
         esac
 
+        if [ ! -f "$FILTERS" ]; then
+            echo "mixed-excitation filter file not found: $FILTERS" >&2
+            exit 1
+        fi
+        if [ ! -f "wav/$fname.wav" ]; then
+            echo "input WAV file not found: wav/$fname.wav" >&2
+            exit 1
+        fi
+
         echo $fname STR extraction with SNACK using $FILTERS
 
-        #       tclsh8.6 $NIETTETTS_DEV/festvox_script/get_str.tcl -H $F0MAX -L $F0MIN -f $FILTERS -n 5 -p $FRAMESHIFT -r $SAMPFREQ -s $FRAMELEN wav/$fname.wav | $X2X +aa -c 5 > str/$fname.str
-        tclsh8.6 $NIETTETTS_DEV/festvox_script/get_str.tcl -H $F0MAX -L $F0MIN -f $FILTERS -n 7 -p $FRAMESHIFT -r $SAMPFREQ wav/$fname.wav | $X2X +aa -c 7 >str/$fname.str
+        tclsh8.6 $NIETTETTS_DEV/festvox_script/get_str.tcl -H $F0MAX -L $F0MIN -f $FILTERS -n $NUMFILTERS -p $FRAMESHIFT -r $SAMPFREQ wav/$fname.wav |
+            $X2X +aa -c $NUMFILTERS >str/$fname.str
 
     done

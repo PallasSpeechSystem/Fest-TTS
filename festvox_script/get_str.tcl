@@ -136,6 +136,18 @@ if { $targetfile == "" } {
     puts stderr $help
     exit 0
 }
+if { ![file isfile $targetfile] } {
+    puts stderr "Input file not found: $targetfile"
+    exit 1
+}
+if { $numfilters < 1 } {
+    puts stderr "Number of filters must be greater than zero"
+    exit 1
+}
+if { ![file isfile $filtersfile] } {
+    puts stderr "Filter file not found: $filtersfile"
+    exit 1
+}
 
 # The number of filters is specified
 snack::sound s 
@@ -167,7 +179,6 @@ while { $j <= $numfilters } {
 # Filter's coefficients must be located in ../data/filters/mix_excitation_filters.txt
 set f [open $filtersfile]
 set k 0
-set Array all_taps
 foreach line [split [read $f] \n] {  
     if { [string is double -strict $line] } then {
     set all_taps($k) $line  
@@ -179,6 +190,14 @@ close $f
 
 # numfilter is provided, so the number of taps is divided by that number
 set size_all_taps $k
+if { $size_all_taps == 0 } {
+  puts stderr "Filter file contains no numeric coefficients: $filtersfile"
+  exit 1
+}
+if { [expr {$size_all_taps % $numfilters}] != 0 } {
+  puts stderr "Filter tap count ($size_all_taps) is not divisible by $numfilters filters"
+  exit 1
+}
 set size_filter [expr ($k/$numfilters)]
 #puts "filters_file=$filtersfile  numfilters=$numfilters  size_all_taps=$size_all_taps  size_filter=$size_filter"
 
