@@ -2,16 +2,16 @@
 
 # Script para fazer o setup das ferramentas base para o projeto.
 
-#Fonte original: https://github.com/NietteLabs/FestPB
+#Fonte original: https://github.com/PallasSpeechSystem/FestPB
 
 # Ubuntu
 echo "Instalando os pacotes necessários para as ferramentas"
-sudo apt-get install git build-essential libncurses5-dev sox cmake csh doxygen xsltproc graphviz git g++ autoconf-archive make libtool python3-setuptools python-dev-is-python3 python3-pip gfortran jq gawk libboost-all-dev python3-num2words tcl8.6 tcl-snack
+sudo apt-get install git build-essential libncurses5-dev sox cmake csh doxygen xsltproc graphviz git g++ autoconf-archive make libtool python3-setuptools python-dev-is-python3 python3-pip gfortran jq gawk libboost-all-dev python3-num2words tcl8.6 tcl-snack libfst-dev python3-venv -y
 
 # Pacotes python
-python3 -m venv ../.niettetts-venv
-source ../.niettetts-venv/bin/activate
-pip install sacrebleu jiwer
+python3 -m venv ../.festts-venv
+source ../.festts-venv/bin/activate
+pip install -r ../g2p/requirements.txt
 
 # Export PATH
 export PATH=$PATH:/home/$USER/.local/bin
@@ -27,7 +27,8 @@ make -j$(nproc)
 cd ../../
 
 cd speech_tools
-./configure
+#./configure
+./configure CC="gcc -std=gnu17" CFLAGS="-std=gnu17 -O2 -g"
 make
 make all
 cd ..
@@ -48,7 +49,7 @@ echo "Compilar REAPER"
 cd REAPER
 mkdir build
 cd build
-cmake ..
+cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ../
 make -j$(nproc)
 cd ../../
 echo "REAPER baixado e compilador com sucesso"
@@ -71,7 +72,7 @@ cd ../../
 cd Phonetisaurus
 make clean
 ./configure --enable-static --disable-shared
-make -j(nproc)
+make -j$(nproc)
 sudo make install
 cd ../
 
@@ -80,4 +81,4 @@ echo "ESTDIR=$ESTDIR" >>utils.source
 echo "FESTVOXDIR=$FESTVOXDIR" >>utils.source
 echo "SPTKDIR=$SPTKDIR" >>utils.source
 echo "REAPER=$(pwd)/REAPER/build/reaper" >>utils.source
-echo "NIETTETTS_DEV=$(cd ../ && pwd)" >>utils.source
+echo "PALLASSPEECHSYSTEM_DEV=$(cd ../ && pwd)" >>utils.source
